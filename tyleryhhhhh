@@ -1,0 +1,506 @@
+getgenv().CodeBlock = [=[
+if getgenv().AutoFarm then
+    getgenv().AutoFarm = false
+    task.wait(1.5)
+end
+if getgenv().RPromptConn then getgenv().RPromptConn:Disconnect() end
+if getgenv().RAntiAfk then getgenv().RAntiAfk:Disconnect() end
+ 
+if not game:IsLoaded() then game.Loaded:Wait() end
+ 
+local P, RS, CG, TS = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("CoreGui"), game:GetService("TeleportService")
+local UIS = game:GetService("UserInputService")
+local LP = P.LocalPlayer
+local RE = RS:WaitForChild("RemoteEvent")
+ 
+local function getPlayerData()
+    for _, v in pairs(getreg()) do
+        if type(v) == "table" and rawget(v, "PlayerData") then return v.PlayerData end
+    end
+end
+ 
+repeat task.wait(0.5) until getPlayerData() and getPlayerData().EquipList and getPlayerData().Cash
+ 
+RE:FireServer({"ChangeSetting", "SellEnabled", true})
+ 
+local GameData = {
+    Weights = {{"Pencil", 0, 10}, {"Stick", 15, 20}, {"Mouse", 45, 30}, {"Water", 90, 50}, {"Soccer Ball", 188, 70}, {"Bottle", 315, 100}, {"Textbook", 600, 160}, {"Bucket", 1.2e3, 240}, {"Wood", 2.15e3, 330}, {"Guitar", 3.475e3, 440}, {"Chair", 5.275e3, 620}, {"Cart", 8.375e3, 850}, {"TV", 12.75e3, 1.1e3}, {"Bicyle", 19.8e3, 1.399e3}, {"Desk", 29.25e3, 1.85e3}, {"Bed", 44.25e3, 2.799e3}, {"Log", 75.5e3, 3.7e3}, {"Canoe", 111e3, 5.55e3}, {"Tyre", 208e3, 7.9e3}, {"Refrigeretor", 355e3, 10.1e3}, {"Drum", 1.212e6, 15.5e3}, {"Hydrant", 2.325e6, 22.39e3}, {"Piano", 4.025e6, 40.9e3}, {"Motorcycle", 9.8e6, 63e3}, {"Safe", 18.9e6, 84.5e3}, {"Flag", 30.25e6, 100e3}, {"ATM", 105e6, 161e3}, {"RX-7", 193.2e6, 252e3}, {"EVO", 340e6, 363e3}, {"G-Class", 570e6, 494e3}, {"Van", 887.5e6, 695e3}, {"Tree", 5.35e9, 956e3}, {"Container", 8.175e9, 1.427e6}, {"Sailboat", 13.4e9, 1.918e6}, {"Bus", 19.67e9, 2.609e6}, {"Truck", 29e9, 3.41e6}, {"Windmill", 212.5e9, 4.65e6}, {"Jet", 310e9, 6.23e6}, {"Tank", 442.5e9, 7.94e6}, {"Transport Helicopter", 600e9, 10e6}, {"Battleship", 5.39e12, 13.1e6}, {"Spaceship", 8.24e12, 17e6}, {"Speaker", 12.2e12, 22.1e6}, {"Anchor", 17.9e12, 28.8e6}, {"Old House", 25.8e12, 37.4e6}, {"Building", 222e12, 48.6e6}, {"Toxic Tank", 315e12, 63.2e6}, {"Rocket", 444e12, 82.2e6}, {"Castle", 621e12, 107e6}, {"Torpedo", 925e12, 139e6}, {"Signal Tower", 8.55e15, 180e6}, {"Stone Altar", 12.3e15, 234e6}, {"UFO", 17.6e15, 300e6}, {"Ancient Place", 24.9e15, 400e6}, {"Pyramid", 38.3e15, 515e6}, {"Canyon Mt.", 471e15, 660e6}, {"Mountain", 680e15, 880e6}, {"Volcano", 1e18, 1.1e9}, {"Mt. Fuji", 1.38e18, 1.5e9}, {"Meteorite", 2.06e18, 1.909e9}, {"Moon", 36.9e18, 2.5e9}, {"Mercury", 55.5e18, 3.23e9}, {"Mars", 84.4e18, 4.2e9}, {"Saturn", 125e18, 5.5e9}, {"Jupiter", 199e18, 7.18e9}, {"Super Saturn", 3.7e21, 17.7e9}, {"Sedna Bar", 10.2e21, 41.5e9}, {"Sun", 26.8e21, 99.9e9}, {"Mini Galaxy", 1.42e24, 239e9}, {"Earth Bar", 3.71e24, 570e9}, {"Black Hole", 9.55e24, 1.389e12}, {"Four Dimensions", 626e24, 3.29e12}, {"Sun Bar", 1.59e27, 7.9e12}, {"Holy Star", 4.05e27, 18.9e12}, {"Meteoroids Ring", 311e27, 45.5e12}, {"Meteor Bar", 799e27, 110e12}, {"Water Sphere", 2.02e30, 262e12}, {"Super Meteorite", 179e30, 629e12}, {"Cross Stars", 455e30, 1.5e15}, {"Fiery Star", 1.05e33, 3.62e15}, {"Super Venus", 115e33, 8.55e15}, {"Atomic Suns", 278e33, 20.8e15}, {"Lightning Cube", 705e33, 50e15}, {"Atmosphere", 81.1e36, 120e15}, {"Five Dimensions", 202e36, 288e15}, {"Space Stone", 500e36, 699e15}, {"Universe", 67.4e39, 1.659e18}, {"Mind Stone", 171e39, 3.99e18}, {"Reality Stone", 436e39, 9.55e18}, {"Soul Stone", 57.8e42, 22.89e18}, {"Time Stone", 154e42, 55e18}, {"Power Stone", 407e42, 132e18}, {"Cosmo Bar", 82.2e45, 315e18}, {"Galaxy Bar", 226e45, 755e18}, {"Universe Bar", 1.08e48, 9.99e21}, {"Sharkupiter", 481e48, 25.5e21}, {"Giftune", 1.35e51, 61.5e21}, {"Aurora Way", 3.55e51, 145e21}, {"Eternity", 452e51, 355e21}, {"Cashensione", 1.19e54, 795e21}, {"Past", 2.86e54, 1.99e24}, {"Future", 384e54, 4.55e24}, {"Infection", 934e54, 11.1e24}, {"Mutation", 2.41e57, 29.9e24}, {"Godly 1st Class", 342e57, 66.6e24}, {"Godly 2nd Class", 803e57, 155e24}, {"Godly 3rd Class", 1.96e60, 369e24}, {"Godly 4th Class", 279e60, 899e24}, {"Godly 5th Class", 711e60, 2.32e27}, {"Godly 6th Class", 1.91e63, 5.15e27}, {"Godly 7th Class", 222e63, 12.49e27}, {"Godly 8th Class", 599e63, 29.9e27}, {"Godly 9th Class", 1.55e66, 99.9e27}, {"1ST SUPER CLASS", 3.35e69, 555e27}, {"2ND SUPER CLASS", 21.2e69, 2.999e30}, {"3RD SUPER CLASS", 129e69, 16.6e30}, {"4TH SUPER CLASS", 799e69, 91.5e30}, {"5TH SUPER CLASS", 5.25e72, 500e30}, {"6TH SUPER CLASS", 33.5e72, 2.77e33}, {"7TH SUPER CLASS", 1.15e78, 15.5e33}, {"8TH SUPER CLASS", 7.2e78, 83.3e33}, {"9TH SUPER CLASS", 43e78, 460e33}, {"10TH SUPER CLASS", 265e78, 2.55e36}, {"11TH SUPER CLASS", 1.59e81, 13.9e36}, {"1ST ULTIMATE CLASS", 9.33e81, 76.5e36}, {"2ND ULTIMATE CLASS", 3.65e87, 420e36}, {"3RD ULTIMATE CLASS", 21.6e87, 2.33e39}, {"4TH ULTIMATE CLASS", 129e87, 12.5e39}, {"5TH ULTIMATE CLASS", 733e87, 70e39}, {"6TH ULTIMATE CLASS", 4.33e90, 385e39}, {"7TH ULTIMATE CLASS", 25.5e90, 2.219e42}, {"8TH ULTIMATE CLASS", 76.6e96, 11.5e42}, {"9TH ULTIMATE CLASS", 425e96, 64.19e42}, {"1ST SUPREME CLASS", 2.55e99, 355e42}, {"2ND SUPREME CLASS", 15e99, 1.99e45}, {"3RD SUPREME CLASS", 89.5e99, 11.1e45}, {"4TH SUPREME CLASS", 525e99, 58.79e45}, {"5TH SUPREME CLASS", 16.9e108, 322e45}, {"6TH SUPREME CLASS", 100e108, 1.77e48}, {"7TH SUPREME CLASS", 595e108, 9.75e48}, {"8TH SUPREME CLASS", 3.75e111, 53.5e48}, {"9TH SUPREME CLASS", 23e111, 295e48}, {"ULTIMATE SUPREME CLASS", 155e111, 1.99e51}},
+    Genes = {{"Kid", 0, 30}, {"Adult", 15, 100}, {"Donkey", 25, 300}, {"Horse", 75, 1e3}, {"Crocodile", 162.5, 2e3}, {"Zebra", 375, 5e3}, {"Tiger", 800, 10e3}, {"Ostrich", 2125, 25e3}, {"Giraffe", 3e3, 35e3}, {"Bear", 4.25e3, 50e3}, {"Rino", 12.5e3, 150e3}, {"Great Shark", 32.5e3, 400e3}, {"Elephant", 82.5e3, 1e6}, {"T. Rex", 200e3, 2.5e6}, {"Hydra", 350e3, 5e6}, {"Minotaur", 1.75e6, 20e6}, {"Cyclops", 5e6, 60e6}, {"Chimera", 25e6, 300e6}, {"Typhon", 437.5e6, 1e9}, {"King Kong", 750e6, 9e9}, {"Livyatan", 1.625e9, 20e9}, {"Mosasaurus", 4e9, 50e9}, {"Megalodon", 30e9, 400e9}, {"Blue Whale", 37.5e9, 500e9}, {"Kraken", 87.5e9, 1e12}, {"Leviathan", 500e9, 5.555e12}, {"Dirt", 7.059e12, 37.7e12}, {"Ice", 15.9e12, 67.5e12}, {"Sand", 33.6e12, 121e12}, {"Grass", 315e12, 1.05e15}, {"Aqua", 621e12, 1.95e15}, {"Cloud", 1.2e15, 3.6e15}, {"Liquid", 12.3e15, 32e15}, {"Manganese", 25e15, 57.5e15}, {"Cobalt", 49e15, 105e15}, {"Kryptonite", 600e15, 1.2e18}, {"Air", 1.1e18, 2.15e18}, {"Energy", 2.19e18, 4.15e18}, {"Light", 40e18, 75e18}, {"Quantum", 72.2e18, 133e18}, {"Dark Matter", 255e18, 999e18}, {"Start", 9e21, 1e24}, {"Solar System", 2.78e24, 355e24}, {"Sombrero", 1.05e27, 145e27}, {"Milky Way", 529e27, 71.69e30}, {"Magellana", 302e30, 39.3e33}, {"Andromeda", 185e33, 25.5e36}, {"Triangulum", 135e36, 17.9e39}, {"Buffer", 1e112, 1e112}},
+    Stages = {{"Stage 0", 0, 1}, {"Stage 1", 2e6, 2}, {"Stage 2", 150e6, 5}, {"Stage 3", 5e9, 19}, {"Stage 4", 125e9, 99}, {"Stage 5", 4.3e12, 499}, {"Stage 6", 160e12, 2.999e3}, {"Stage 7", 5.4e15, 19e3}, {"Stage 8", 630e15, 159e3}, {"Stage 9", 25e18, 1.99e6}, {"Stage 10", 370e18, 29.9e6}, {"Stage 11", 90e21, 599e6}, {"Stage 12", 28.8e24, 14.9e9}, {"Stage 13", 12.49e27, 449e9}, {"Stage 14", 6.09e30, 15.9e12}, {"Stage 15", 3.44e33, 629e12}, {"Stage 16", 2.77e36, 28.9e15}, {"Stage 17", 2.44e39, 1.49e18}, {"Stage 18", 2.549e42, 77.9e18}, {"Stage 19", 2.99e45, 5.55e21}, {"Stage 20", 16.9e48, 279e21}, {"Stage 21", 13.3e51, 13.9e24}, {"Stage 22", 9.99e54, 699e24}, {"Stage 23", 8.99e57, 34.9e27}, {"Stage 24", 5.99e60, 1.99e30}, {"Stage 25", 5.55e63, 99.9e30}, {"Stage 26", 12.2e66, 55.5e33}, {"Stage 27", 345e72, 299e36}, {"Stage 28", 75.5e81, 19.9e42}, {"Stage 29", 199e90, 9.99e48}, {"Stage 30", 5.55e102, 55.5e54}, {"Reborn", 1e111, 1e112}}
+}
+ 
+local GC = getconnections or get_signal_cons
+if GC then
+    for _,v in pairs(GC(LP.Idled)) do
+        if v.Disable then v:Disable() elseif v.Disconnect then v:Disconnect() end
+    end
+end
+getgenv().RAntiAfk = LP.Idled:Connect(function()
+    local VU = game:GetService("VirtualUser")
+    VU:CaptureController()
+    VU:ClickButton2(Vector2.new())
+end)
+ 
+local isRejoining = false
+local function forceRejoin()
+    if isRejoining then return end
+    isRejoining = true
+    local qot = queue_on_teleport or queueonteleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
+    if qot then
+        local openStr, closeStr = "[" .. "=[", "]" .. "=]"
+        qot("getgenv().CodeBlock = " .. openStr .. getgenv().CodeBlock .. closeStr .. "; loadstring(getgenv().CodeBlock)()")
+    end
+    
+    task.spawn(function()
+        while true do
+            pcall(function()
+                TS:Teleport(game.PlaceId, LP)
+            end)
+            task.wait(1)
+        end
+    end)
+end
+ 
+getgenv().RPromptConn = CG.RobloxPromptGui.promptOverlay.ChildAdded:Connect(function(child)
+    if child.Name == "ErrorPrompt" then
+        task.wait(0.5)
+        local msgLabel = child:FindFirstChild("ErrorMessage", true)
+        if msgLabel then
+            local text = msgLabel.Text
+            if string.find(text, "273") or string.find(text, "276") then
+                getgenv().AutoFarm = false
+                if CG:FindFirstChild("ML_TrackerUI") then CG.ML_TrackerUI:Destroy() end
+            elseif string.find(text, "267") then
+                forceRejoin()
+            else
+                task.wait(5)
+                forceRejoin()
+            end
+        else
+            forceRejoin()
+        end
+    end
+end)
+ 
+getgenv().AutoFarm = true
+getgenv().AutoReborn = true
+ 
+if CG:FindFirstChild("ML_TrackerUI") then CG.ML_TrackerUI:Destroy() end
+ 
+local sg = Instance.new("ScreenGui", CG)
+sg.Name = "ML_TrackerUI"
+ 
+local main = Instance.new("Frame", sg)
+main.Size = UDim2.new(0, 200, 0, 140)
+main.Position = UDim2.new(0.05, 0, 0.05, 0)
+main.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+main.BorderSizePixel = 0
+main.Visible = false
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 8)
+ 
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, 0, 0, 25)
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(200, 200, 200)
+title.Text = " AutoFarm Hub"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextXAlignment = Enum.TextXAlignment.Left
+local pad = Instance.new("UIPadding", title)
+pad.PaddingLeft = UDim.new(0, 10)
+ 
+local targetLbl = Instance.new("TextLabel", main)
+targetLbl.Size = UDim2.new(1, 0, 0, 25)
+targetLbl.Position = UDim2.new(0, 0, 0, 25)
+targetLbl.BackgroundTransparency = 1
+targetLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+targetLbl.Font = Enum.Font.GothamMedium
+targetLbl.TextSize = 13
+targetLbl.Text = "Target: Loading..."
+ 
+local timeLbl = Instance.new("TextLabel", main)
+timeLbl.Size = UDim2.new(1, 0, 0, 25)
+timeLbl.Position = UDim2.new(0, 0, 0, 50)
+timeLbl.BackgroundTransparency = 1
+timeLbl.TextColor3 = Color3.fromRGB(150, 255, 150)
+timeLbl.Font = Enum.Font.GothamMedium
+timeLbl.TextSize = 13
+timeLbl.Text = "Time: 00:00"
+ 
+local autoRebornBtn = Instance.new("TextButton", main)
+autoRebornBtn.Size = UDim2.new(1, -20, 0, 25)
+autoRebornBtn.Position = UDim2.new(0, 10, 0, 75)
+autoRebornBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+autoRebornBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+autoRebornBtn.Font = Enum.Font.GothamMedium
+autoRebornBtn.TextSize = 12
+autoRebornBtn.Text = "Auto Reborn: ON"
+Instance.new("UICorner", autoRebornBtn).CornerRadius = UDim.new(0, 4)
+ 
+autoRebornBtn.MouseButton1Click:Connect(function()
+    getgenv().AutoReborn = not getgenv().AutoReborn
+    autoRebornBtn.Text = "Auto Reborn: " .. (getgenv().AutoReborn and "ON" or "OFF")
+    autoRebornBtn.TextColor3 = getgenv().AutoReborn and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 100, 100)
+end)
+ 
+local killBtn = Instance.new("TextButton", main)
+killBtn.Size = UDim2.new(1, -20, 0, 25)
+killBtn.Position = UDim2.new(0, 10, 0, 105)
+killBtn.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+killBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+killBtn.Font = Enum.Font.GothamMedium
+killBtn.TextSize = 12
+killBtn.Text = "Stop Script"
+Instance.new("UICorner", killBtn).CornerRadius = UDim.new(0, 4)
+ 
+killBtn.MouseButton1Click:Connect(function()
+    getgenv().AutoFarm = false
+    sg:Destroy()
+end)
+ 
+local stealthBtn = Instance.new("TextButton", sg)
+stealthBtn.Size = UDim2.new(0, 50, 0, 50)
+stealthBtn.Position = UDim2.new(1, 0, 1, 0)
+stealthBtn.AnchorPoint = Vector2.new(1, 1)
+stealthBtn.BackgroundTransparency = 1
+stealthBtn.Text = ""
+ 
+stealthBtn.MouseButton1Click:Connect(function()
+    main.Visible = not main.Visible
+end)
+ 
+local dragging, dragStart, startPos
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+ 
+local function srvToLuaWeight(idx) return idx >= 11 and idx - 1 or idx end
+local function luaToSrvWeight(idx) return idx >= 11 and idx + 1 or idx end
+local function srvToLuaGene(idx) return idx >= 8 and idx - 1 or idx end
+local function luaToSrvGene(idx) return idx >= 8 and idx + 1 or idx end
+ 
+local function get_muscle_per_lift(data)
+    local cur_stage_lua = (data.Rebirth or 0) + 1
+    local currentLuaWt = srvToLuaWeight(math.max(1, data.EquipList and data.EquipList.Income or 1))
+    local weight_base = GameData.Weights[currentLuaWt] and GameData.Weights[currentLuaWt][3] or 1
+    local stage_mult = GameData.Stages[cur_stage_lua] and GameData.Stages[cur_stage_lua][3] or 1
+    local reborn_mult = 1 + (data.AddMuscleMulti or (10 * (data.Reborn or 0)))
+    local muscle_mult = (data.GamePass and data.GamePass.DoubleStrength) and 2 or 1
+    return weight_base * stage_mult * reborn_mult * muscle_mult
+end
+ 
+local GlobalDP = {}
+local LastReborn = -1
+ 
+local function get_optimal_action(data)
+    local cur_stage_lua = (data.Rebirth or 0) + 1
+    local rawEqInc = math.max(1, data.EquipList and data.EquipList.Income or 1)
+    local cur_weight_lua = srvToLuaWeight(rawEqInc)
+    local coins = data.Cash or 0
+    
+    if not getgenv().AutoReborn and (data.Rebirth or 0) >= 30 and coins >= 1e111 then
+        for i = #GameData.Weights, cur_weight_lua + 1, -1 do
+            if GameData.Weights[i] and coins >= GameData.Weights[i][2] then
+                return {"Weight", i}
+            end
+        end
+        return nil
+    end
+    
+    local base_multipliers = (1 + (data.AddMuscleMulti or (10 * (data.Reborn or 0)))) * ((data.GamePass and data.GamePass.DoubleStrength) and 2 or 1) * ((data.GamePass and data.GamePass.DoubleCoin) and 2 or 1)
+    local TARGET_STAGE = math.min(31, #GameData.Stages)
+    local TARGET_COINS = 1e111
+    local BUY_DELAY = 0.5
+    
+    if data.Reborn ~= LastReborn then
+        GlobalDP = {}
+        LastReborn = data.Reborn or 0
+    end
+    
+    local function get_best_path(w_idx, s_idx)
+        local key = w_idx .. "_" .. s_idx
+        if GlobalDP[key] then return unpack(GlobalDP[key]) end
+        
+        local w_mult = GameData.Weights[w_idx] and GameData.Weights[w_idx][3] or 1
+        local s_mult = GameData.Stages[s_idx] and GameData.Stages[s_idx][3] or 1
+        local current_mult = w_mult * s_mult * base_multipliers
+        
+        local min_time = (s_idx >= TARGET_STAGE) and (TARGET_COINS / current_mult) or math.huge
+        local best_action = nil
+        
+        for next_w = w_idx + 1, #GameData.Weights do
+            local cost = GameData.Weights[next_w][2]
+            local wait = (cost / current_mult) + BUY_DELAY
+            if wait < min_time then
+                local next_time, _ = get_best_path(next_w, s_idx)
+                if wait + next_time < min_time then
+                    min_time = wait + next_time
+                    best_action = {"Weight", next_w}
+                end
+            end
+        end
+        
+        if s_idx < TARGET_STAGE then
+            local next_s = s_idx + 1
+            local cost = GameData.Stages[next_s][2]
+            local wait = (cost / current_mult) + BUY_DELAY
+            if wait < min_time then
+                local next_time, _ = get_best_path(1, next_s)
+                if wait + next_time < min_time then
+                    min_time = wait + next_time
+                    best_action = {"Stage", next_s}
+                end
+            end
+        end
+        
+        GlobalDP[key] = {min_time, best_action}
+        return min_time, best_action
+    end
+    
+    local w_mult = GameData.Weights[cur_weight_lua] and GameData.Weights[cur_weight_lua][3] or 1
+    local s_mult = GameData.Stages[cur_stage_lua] and GameData.Stages[cur_stage_lua][3] or 1
+    local current_mult = w_mult * s_mult * base_multipliers
+    
+    local min_time = (cur_stage_lua >= TARGET_STAGE) and (math.max(TARGET_COINS - coins, 0) / current_mult) or math.huge
+    local best_action = nil
+    
+    for next_w = cur_weight_lua + 1, #GameData.Weights do
+        local cost = GameData.Weights[next_w][2]
+        local wait = (math.max(cost - coins, 0) / current_mult) + BUY_DELAY
+        if wait < min_time then
+            local next_time, _ = get_best_path(next_w, cur_stage_lua)
+            if wait + next_time < min_time then
+                min_time = wait + next_time
+                best_action = {"Weight", next_w}
+            end
+        end
+    end
+    
+    if cur_stage_lua < TARGET_STAGE then
+        local next_s = cur_stage_lua + 1
+        local cost = GameData.Stages[next_s][2]
+        local wait = (math.max(cost - coins, 0) / current_mult) + BUY_DELAY
+        if wait < min_time then
+            local next_time, _ = get_best_path(1, next_s)
+            if wait + next_time < min_time then
+                min_time = wait + next_time
+                best_action = {"Stage", next_s}
+            end
+        end
+    end
+    
+    return best_action
+end
+ 
+local function getTargetBag(data)
+    if data.GamePass and data.GamePass.InfiniteSize then return nil end
+    local musclePerLift = get_muscle_per_lift(data)
+    local idealBagLua = 1
+    for i, gene in ipairs(GameData.Genes) do
+        if gene[3] >= musclePerLift then
+            idealBagLua = i
+            break
+        end
+        idealBagLua = i
+    end
+    local topBagLua = srvToLuaGene(math.max(1, data.TopBag or 1))
+    local eqBagLua = srvToLuaGene(math.max(1, data.EquipList and data.EquipList.Bag or 1))
+    if idealBagLua > topBagLua then return topBagLua + 1
+    elseif idealBagLua > eqBagLua then return idealBagLua end
+    return nil
+end
+ 
+local PendingTx = {Type = "None", Value = nil, Time = 0}
+local lastKnownRebornForTx = -1
+local lastKnownRebirthForTx = -1
+ 
+task.spawn(function()
+    while getgenv().AutoFarm do
+        local data = getPlayerData()
+        if data then
+            if lastKnownRebornForTx == -1 then lastKnownRebornForTx = data.Reborn or 0 end
+            if data.Reborn ~= lastKnownRebornForTx then
+                PendingTx = {Type = "None", Value = nil, Time = 0}
+                lastKnownRebornForTx = data.Reborn
+            end
+            
+            if lastKnownRebirthForTx == -1 then lastKnownRebirthForTx = data.Rebirth or 0 end
+            if data.Rebirth ~= lastKnownRebirthForTx then
+                PendingTx = {Type = "None", Value = nil, Time = 0}
+                lastKnownRebirthForTx = data.Rebirth
+            end
+            
+            if PendingTx.Type ~= "None" then
+                local success = false
+                if PendingTx.Type == "Weight" then
+                    success = data.OwnList and data.OwnList.Income_Item and data.OwnList.Income_Item[PendingTx.Value]
+                elseif PendingTx.Type == "Stage" then
+                    success = data.Rebirth and data.Rebirth >= PendingTx.Value
+                elseif PendingTx.Type == "Bag" then
+                    success = data.OwnList and data.OwnList.Bag_Item and data.OwnList.Bag_Item[PendingTx.Value]
+                elseif PendingTx.Type == "Reborn" then
+                    success = data.Reborn and data.Reborn >= PendingTx.Value
+                end
+ 
+                if success then
+                    PendingTx = {Type = "None", Value = nil, Time = 0}
+                elseif tick() - PendingTx.Time > 15 then
+                    forceRejoin()
+                    break
+                end
+            end
+        end
+        task.wait(1)
+    end
+end)
+ 
+task.spawn(function()
+    while getgenv().AutoFarm do
+        RE:FireServer({"GainMuscle"})
+        
+        local forceSell = false
+        local data = getPlayerData()
+        
+        if data then
+            local isHoarding = (not getgenv().AutoReborn) and (data.Rebirth or 0) >= 30 and (data.Cash or 0) >= 1e111
+            
+            if not isHoarding then
+                local muscle = data.Muscle or 0
+                local coin_mult = (data.GamePass and data.GamePass.DoubleCoin) and 2 or 1
+                local est_coins = muscle * coin_mult
+                
+                local target_cost = math.huge
+                local opt = get_optimal_action(data)
+                if opt then target_cost = GameData[opt[1] .. "s"][opt[2]][2] end
+                local bagTarget = getTargetBag(data)
+                if bagTarget then target_cost = math.min(target_cost, GameData.Genes[bagTarget][2]) end
+                
+                local eqBagLua = srvToLuaGene(math.max(1, data.EquipList and data.EquipList.Bag or 1))
+                local bag_cap = (data.GamePass and data.GamePass.InfiniteSize) and math.huge or (GameData.Genes[eqBagLua] and GameData.Genes[eqBagLua][3] or math.huge)
+                local cap_left = bag_cap - muscle
+                
+                if (data.Cash + est_coins >= target_cost) or (cap_left < get_muscle_per_lift(data)) then
+                    forceSell = true
+                end
+            end
+        end
+        
+        if forceSell then 
+            RE:FireServer({"SellMuscle"}) 
+        end
+        
+        task.wait()
+    end
+end)
+ 
+local cycleStartTime = tick()
+local lastKnownReborn = -1
+local lastElapsed = -1
+local lastTargetText = ""
+ 
+task.spawn(function()
+    while getgenv().AutoFarm do
+        local data = getPlayerData()
+        if data and data.EquipList then
+            
+            if lastKnownReborn == -1 then lastKnownReborn = data.Reborn or 0 end
+            if data.Reborn ~= lastKnownReborn then
+                cycleStartTime = tick()
+                lastKnownReborn = data.Reborn
+            end
+            
+            local elapsed = math.floor(tick() - cycleStartTime)
+            if elapsed ~= lastElapsed then
+                lastElapsed = elapsed
+                local mins = math.floor(elapsed / 60)
+                local secs = elapsed % 60
+                timeLbl.Text = string.format("Time: %02d:%02d", mins, secs)
+            end
+            
+            local optimal = get_optimal_action(data)
+            local curStageMem = data.Rebirth or 0
+            
+            if curStageMem >= 30 and not getgenv().teleported30 then
+                getgenv().teleported30 = true
+                task.delay(1, function()
+                    local char = LP.Character or LP.CharacterAdded:Wait()
+                    char:WaitForChild("HumanoidRootPart").CFrame = workspace:FindFirstChild("Mark01", true):GetPivot()
+                end)
+            elseif curStageMem < 30 then
+                getgenv().teleported30 = false
+            end
+            
+            local newTargetText
+            if optimal then
+                newTargetText = "Target: " .. GameData[optimal[1] .. "s"][optimal[2]][1]
+            else
+                if (not getgenv().AutoReborn) and curStageMem >= 30 then
+                    newTargetText = "Target: Infinite Muscle"
+                else
+                    newTargetText = "Target: Reborn Ready"
+                end
+            end
+            
+            if newTargetText ~= lastTargetText then
+                lastTargetText = newTargetText
+                targetLbl.Text = newTargetText
+            end
+ 
+            local actionTaken = false
+            
+            if curStageMem >= 30 and data.Cash >= 1e111 then
+                if getgenv().AutoReborn then
+                    if PendingTx.Type == "None" then PendingTx = {Type = "Reborn", Value = (data.Reborn or 0) + 1, Time = tick()} end
+                    RE:FireServer({"Reborn_Request"})
+                    actionTaken = true
+                end
+            end
+            
+            if not actionTaken and optimal then
+                local type, idx = optimal[1], optimal[2]
+                if type == "Weight" then
+                    if GameData.Weights[idx] and data.Cash >= GameData.Weights[idx][2] then
+                        if PendingTx.Type == "None" then PendingTx = {Type = "Weight", Value = luaToSrvWeight(idx), Time = tick()} end
+                        RE:FireServer({"BuyItem", "Income_Item", "Weight", luaToSrvWeight(idx)})
+                        actionTaken = true
+                    end
+                elseif type == "Stage" then
+                    if GameData.Stages[idx] and data.Cash >= GameData.Stages[idx][2] then
+                        if PendingTx.Type == "None" then PendingTx = {Type = "Stage", Value = idx - 1, Time = tick()} end
+                        RE:FireServer({"BuyItem", "Rebirth_Item", "Rebirth1", idx - 1})
+                        actionTaken = true
+                    end
+                end
+            end
+            
+            if not actionTaken then
+                local targetBagLua = getTargetBag(data)
+                if targetBagLua and GameData.Genes[targetBagLua] then
+                    if data.Cash >= GameData.Genes[targetBagLua][2] then
+                        if PendingTx.Type == "None" then PendingTx = {Type = "Bag", Value = luaToSrvGene(targetBagLua), Time = tick()} end
+                        RE:FireServer({"BuyItem", "Bag_Item", "Gene", luaToSrvGene(targetBagLua)})
+                    end
+                end
+            end
+        end
+        task.wait()
+    end
+end)
+]=]
+ 
+loadstring(getgenv().CodeBlock)()
